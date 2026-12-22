@@ -1370,13 +1370,15 @@ function copyReceiptSummary() {
 
 .driver-selection-box,
 .quick-fuels-section {
-  border-color: #e7e7e7;
-  border-radius: 8px;
-  background: #fafafa;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 0 14px 0;
 }
 
 .driver-label {
-  color: #424242;
+  color: var(--text-muted);
 }
 
 .manage-users-link,
@@ -1384,68 +1386,83 @@ function copyReceiptSummary() {
   color: var(--fuel-primary);
 }
 
-.driver-chip.active,
+.driver-chip.active {
+  border-color: var(--charcoal-dark);
+  background: var(--charcoal-dark);
+  color: #ffffff;
+}
+
 .fuel-chip.active {
-  border-color: #dfa7a7;
-  background: #fff4f4;
+  border-color: var(--fuel-primary);
+  background: var(--fuel-subtle);
   color: var(--fuel-text);
 }
 
 .add-chip {
-  color: var(--fuel-primary);
+  color: var(--text-muted);
 }
 
 .brand-filter-tabs {
-  border-color: #e5e5e5;
-  background: #f2f2f2;
+  border: none;
+  background: transparent;
+  padding: 0;
 }
 
 .brand-tab-btn.active {
-  color: var(--fuel-primary);
-}
-
-.total-hero-group {
-  padding: 15px 17px;
-  border: 1px solid #ead7d7;
-  border-left: 3px solid var(--fuel-primary);
-  border-radius: 8px;
-  background: #fffafa;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
   box-shadow: none;
 }
 
+.total-hero-group {
+  padding: 15px 18px;
+  border: 1px dashed #c7c0b2;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  box-shadow: none;
+}
+
+.total-label-row {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #ddd7cb;
+  margin-bottom: 8px;
+}
+
 .hero-label {
-  color: #6c5555;
-  letter-spacing: 0.015em;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
 }
 
 .formula-hint {
-  color: #766f6f;
+  color: var(--text-muted);
   font-size: 0.72rem;
 }
 
 .total-rp {
-  color: #777;
+  color: var(--text-muted);
   font-size: 1.2rem;
 }
 
 .total-input {
-  color: #202124;
-  font-size: 1.65rem;
+  color: var(--text-primary);
+  font-size: 1.8rem;
 }
 
 .total-input::placeholder {
-  color: #b0a6a6;
+  color: #b8b2a6;
 }
 
 .save-main-btn {
   min-height: 44px;
-  border-color: var(--fuel-primary);
+  min-width: 220px;
+  border-color: var(--fuel-hover);
   background: var(--fuel-primary);
   box-shadow: none;
 }
 
 .save-main-btn:hover {
-  border-color: var(--fuel-hover);
+  border-color: var(--fuel-active);
   background: var(--fuel-hover);
   box-shadow: none;
 }

@@ -28,10 +28,9 @@ function chooseSample(sample) {
     <div class="modal-content">
       <div class="modal-header">
         <div class="header-left">
-          <BookOpen :size="22" class="text-emerald" />
           <div>
-            <h3 class="modal-title">Pilih Sampel Struk Nota SPBU</h3>
-            <p class="modal-sub">Uji coba pemindaian dan deteksi OCR instan dalam satu klik</p>
+            <h3 class="modal-title">Contoh Struk SPBU</h3>
+            <p class="modal-sub">Pilih salah satu untuk langsung dicoba</p>
           </div>
         </div>
         <button class="close-btn" @click="$emit('close')">

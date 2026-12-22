@@ -227,6 +227,19 @@ function getFuelBadgeColor(fuelName) {
   const found = FUEL_TYPES.find(f => f.name === fuelName);
   return found?.color || '#3b82f6';
 }
+
+function getDriverColor(driverName) {
+  const matched = availableDrivers.value.find(d => d.name === driverName);
+  if (matched?.avatarColor) return matched.avatarColor;
+  const palette = ['#d94e2a', '#0f766e', '#1d4ed8', '#b45309', '#4338ca', '#374151'];
+  const hash = String(driverName || 'U').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return palette[hash % palette.length];
+}
+
+const avgFilteredPrice = computed(() => {
+  if (!filteredSummary.value.totalLiters) return 0;
+  return Math.round(filteredSummary.value.totalRp / filteredSummary.value.totalLiters);
+});
 </script>
 
 <template>
@@ -234,21 +247,17 @@ function getFuelBadgeColor(fuelName) {
     <!-- Header & Controls -->
     <div class="history-header">
       <div class="header-left">
-        <History :size="22" class="text-emerald" />
         <div>
-          <h2 class="history-title">Riwayat Pengisian & Nota Bensin</h2>
+          <h2 class="history-title">Catatan Nota</h2>
           <p class="history-subtitle">
             <span v-if="selectedUserFilter === 'all'">
-              Menampilkan {{ filteredReceipts.length }} nota dari seluruh pengemudi
+              {{ filteredReceipts.length }} nota tersimpan dari semua driver
             </span>
             <span v-else>
-              Menampilkan {{ filteredReceipts.length }} nota hasil scan milik <strong>{{ selectedUserFilter }}</strong>
-            </span>
-            <span v-if="filteredReceipts.length > 0" class="sub-highlight">
-              • Total: {{ formatRupiah(filteredSummary.totalRp) }} ({{ formatNumber(filteredSummary.totalLiters) }} L)
+              {{ filteredReceipts.length }} nota milik <strong>{{ selectedUserFilter }}</strong>
             </span>
             <span v-if="selectedIds.size > 0" class="selected-count-badge">
-              • {{ selectedIds.size }} dipilih
+              · {{ selectedIds.size }} dipilih
             </span>
           </p>
         </div>
@@ -278,8 +287,8 @@ function getFuelBadgeColor(fuelName) {
         </button>
 
         <!-- Primary: Export PDF with Scanned Images per Person -->
-        <button 
-          class="btn btn-primary btn-sm export-pdf-btn" 
+        <button
+          class="btn btn-primary btn-sm export-pdf-btn"
           :disabled="filteredReceipts.length === 0"
           @click="openExportPdfModal"
           title="Export PDF Resmi & Lampiran Gambar Struk per Orang"
@@ -290,14 +299,30 @@ function getFuelBadgeColor(fuelName) {
       </div>
     </div>
 
+    <!-- Compact Ruled Summary Strip -->
+    <div class="history-kpi-strip">
+      <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Jumlah Nota</span>
+        <span class="kpi-mini-value font-mono">{{ filteredSummary.count }} <small>struk</small></span>
+      </div>
+      <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Total Biaya</span>
+        <span class="kpi-mini-value text-fuel font-mono">{{ formatRupiah(filteredSummary.totalRp) }}</span>
+      </div>
+      <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Total Volume</span>
+        <span class="kpi-mini-value font-mono">{{ formatNumber(filteredSummary.totalLiters) }} <small>L</small></span>
+      </div>
+      <div class="kpi-mini-card">
+        <span class="kpi-mini-label">Rata-rata / L</span>
+        <span class="kpi-mini-value font-mono">{{ formatRupiah(avgFilteredPrice) }}</span>
+      </div>
+    </div>
+
     <!-- Filter Cepat Berdasarkan Nama Pemilik Nota -->
     <div class="driver-filter-bar">
       <div class="driver-filter-header">
-        <div class="driver-filter-label">
-          <Users :size="15" class="text-emerald" />
-          <span>Pilih Nama Pemilik Nota:</span>
-        </div>
-        <span class="driver-filter-hint">Klik nama untuk melihat khusus hasil scan orang tersebut</span>
+        <span class="driver-filter-label">Driver</span>
       </div>
 
       <div class="driver-filter-chips">
@@ -351,29 +376,29 @@ function getFuelBadgeColor(fuelName) {
 
       <!-- Driver / User Filter Dropdown -->
       <div class="filter-item">
-        <label class="filter-mini-label"><User :size="13" /> Nama Pengguna:</label>
+        <label class="filter-mini-label"><User :size="13" /> Nama Pengguna</label>
         <select v-model="selectedUserFilter" class="form-select filter-select">
-          <option value="all">👤 Semua Nama Pengguna</option>
+          <option value="all">Semua Nama Pengguna</option>
           <option v-for="u in availableDrivers" :key="u.name" :value="u.name">
-            👤 {{ u.name }} ({{ u.count }} nota)
+            {{ u.name }} ({{ u.count }} nota)
           </option>
         </select>
       </div>
 
       <!-- Date / Period Filter -->
       <div class="filter-item">
-        <label class="filter-mini-label"><Calendar :size="13" /> Tanggal / Periode:</label>
+        <label class="filter-mini-label"><Calendar :size="13" /> Tanggal / Periode</label>
         <div class="date-filter-group">
-          <select 
-            :value="selectedPeriodFilter" 
+          <select
+            :value="selectedPeriodFilter"
             @change="handlePeriodChange"
             class="form-select filter-select"
           >
-            <option value="all">📅 Semua Tanggal</option>
-            <option value="today">📅 Hari Ini</option>
-            <option value="last7">📅 7 Hari Terakhir</option>
-            <option value="this_month">📅 Bulan Ini</option>
-            <option value="custom">📅 Pilih Tanggal Spesifik...</option>
+            <option value="all">Semua Tanggal</option>
+            <option value="today">Hari Ini</option>
+            <option value="last7">7 Hari Terakhir</option>
+            <option value="this_month">Bulan Ini</option>
+            <option value="custom">Pilih Tanggal Spesifik...</option>
           </select>
 
           <!-- Specific Date Picker Input if custom or when date is set -->
@@ -481,7 +506,9 @@ function getFuelBadgeColor(fuelName) {
             <!-- Driver / Employee Name -->
             <td class="td-driver">
               <div class="driver-badge-cell">
-                <span class="user-cell-dot">{{ (r.employeeName || 'U').charAt(0) }}</span>
+                <span class="user-cell-dot" :style="{ backgroundColor: getDriverColor(r.employeeName) }">
+                  {{ (r.employeeName || 'U').charAt(0).toUpperCase() }}
+                </span>
                 <div class="driver-cell-info">
                   <span class="driver-cell-name">{{ r.employeeName || 'Pengguna' }}</span>
                   <span class="driver-cell-dept">{{ r.department || 'Operasional' }}</span>
@@ -644,23 +671,53 @@ function getFuelBadgeColor(fuelName) {
 }
 
 .export-pdf-btn {
-  background: #0f172a;
-  color: #ffffff;
-  border: 1px solid #0f172a;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.15s ease;
+  font-weight: 700;
 }
 
-.export-pdf-btn:hover:not(:disabled) {
-  background: #1e293b;
-  border-color: #1e293b;
-  transform: translateY(-1px);
+.history-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 0;
+  gap: 0;
 }
 
-.export-pdf-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.kpi-mini-card {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-light);
+  padding: 2px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpi-mini-card:first-child { padding-left: 0; }
+.kpi-mini-card:last-child { border-right: none; }
+
+.kpi-mini-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.kpi-mini-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.kpi-mini-value small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@media (max-width: 820px) {
+  .history-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kpi-mini-card { border-right: none; padding: 4px 0; }
 }
 
 .csv-btn {
@@ -681,12 +738,11 @@ function getFuelBadgeColor(fuelName) {
 .driver-filter-bar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background: #ffffff;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  gap: 8px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .driver-filter-header {
@@ -741,11 +797,10 @@ function getFuelBadgeColor(fuelName) {
 }
 
 .driver-bar-chip.active {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--charcoal-dark);
+  border-color: var(--charcoal-dark);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  font-weight: 600;
 }
 
 .avatar-dot {

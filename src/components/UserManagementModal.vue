@@ -92,10 +92,9 @@ function handleSelect(user) {
     <div class="modal-content">
       <div class="modal-header">
         <div class="header-left">
-          <Users :size="22" class="text-emerald" />
           <div>
-            <h3 class="modal-title">Kelola Profil Nama Pengguna / Driver</h3>
-            <p class="modal-sub">Pilih atau tambahkan nama karyawan pengisi bensin</p>
+            <h3 class="modal-title">Daftar Driver</h3>
+            <p class="modal-sub">Pilih atau tambah nama pengisi bensin</p>
           </div>
         </div>
         <button class="close-btn" @click="$emit('close')">

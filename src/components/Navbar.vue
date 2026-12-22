@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { Fuel, ScanLine, BarChart3, History, BookOpen, Settings, ChevronDown } from 'lucide-vue-next';
+import { Fuel, RefreshCw, BookOpen, Settings, ChevronDown } from 'lucide-vue-next';
 
 const props = defineProps({
   activeTab: { type: String, default: 'scanner' },
@@ -16,7 +16,7 @@ defineEmits(['change-tab', 'open-api-modal', 'open-samples-modal', 'open-users-m
 
 const priceDateLabel = computed(() => {
   const raw = props.fuelPriceStatus?.updatedAt;
-  if (!raw) return '-';
+  if (!raw) return 'acuan';
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return raw;
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
@@ -24,70 +24,84 @@ const priceDateLabel = computed(() => {
 </script>
 
 <template>
-  <header class="nav-container">
-    <div class="nav-inner">
-      <!-- Brand -->
-      <div class="brand" @click="$emit('change-tab', 'scanner')">
-        <div class="brand-icon-wrapper">
-          <Fuel :size="20" stroke-width="2.5" />
-        </div>
-        <div class="brand-text">
-          <h1 class="brand-title">FuelScan</h1>
-          <span class="brand-subtitle">Nota BBM</span>
-        </div>
+  <header class="navbar-wrapper">
+    <div class="navbar-container">
+      <!-- Left: Brand -->
+      <div class="brand-group" @click="$emit('change-tab', 'scanner')">
+        <span class="brand-mark">
+          <Fuel :size="16" />
+        </span>
+        <span class="brand-name">FuelScan</span>
       </div>
 
-      <!-- Navigation Pills -->
-      <nav class="nav-tabs">
+      <!-- Center: Underline Tabs -->
+      <nav class="nav-tabs" aria-label="Navigasi">
         <button
-          :class="['nav-tab', { active: activeTab === 'scanner' }]"
+          class="nav-tab"
+          :class="{ active: activeTab === 'scanner' }"
           @click="$emit('change-tab', 'scanner')"
         >
-          <Fuel :size="16" stroke-width="2" />
-          <span>Pindai</span>
+          <span>Scan Nota</span>
         </button>
 
         <button
-          :class="['nav-tab', { active: activeTab === 'history' }]"
+          class="nav-tab"
+          :class="{ active: activeTab === 'history' }"
           @click="$emit('change-tab', 'history')"
         >
-          <History :size="16" stroke-width="2" />
-          <span>Riwayat</span>
-          <span v-if="savedCount > 0" class="tab-badge">{{ savedCount }}</span>
+          <span>Catatan</span>
+          <span v-if="savedCount > 0" class="nav-count">{{ savedCount }}</span>
         </button>
 
         <button
-          :class="['nav-tab', { active: activeTab === 'analytics' }]"
+          class="nav-tab"
+          :class="{ active: activeTab === 'analytics' }"
           @click="$emit('change-tab', 'analytics')"
         >
-          <BarChart3 :size="16" stroke-width="2" />
-          <span>Ringkasan</span>
+          <span>Rekap</span>
         </button>
       </nav>
 
-      <!-- User & Settings -->
-      <div class="nav-actions">
-        <!-- User Profile Button -->
-        <button class="user-btn" @click="$emit('open-users-modal')" title="Ganti pengguna">
-          <span class="user-avatar" :style="{ background: activeUser?.avatarColor || '#c62828' }">
-            {{ activeUser?.name?.charAt(0) || '?' }}
+      <!-- Right: Actions -->
+      <div class="header-actions">
+        <button
+          class="price-sync-btn"
+          :title="`Harga BBM: ${fuelPriceStatus?.label || 'Harga bawaan'}. Klik untuk cek pembaruan.`"
+          :disabled="isUpdatingPrices"
+          @click="$emit('refresh-fuel-price')"
+        >
+          <RefreshCw :size="13" :class="{ 'spin-icon': isUpdatingPrices }" />
+          <span>Harga {{ priceDateLabel }}</span>
+        </button>
+
+        <button
+          class="nav-icon-btn"
+          title="Coba contoh struk SPBU"
+          aria-label="Lihat contoh nota"
+          @click="$emit('open-samples-modal')"
+        >
+          <BookOpen :size="15" />
+        </button>
+
+        <button
+          class="engine-btn"
+          title="Pengaturan OCR & harga BBM"
+          @click="$emit('open-api-modal')"
+        >
+          <Settings :size="14" />
+          <span>Pengaturan</span>
+        </button>
+
+        <button
+          class="driver-btn"
+          title="Ganti pengguna / driver"
+          @click="$emit('open-users-modal')"
+        >
+          <span class="driver-dot" :style="{ backgroundColor: activeUser?.avatarColor || '#d94e2a' }">
+            {{ (activeUser?.name?.charAt(0) || '?').toUpperCase() }}
           </span>
-          <div class="user-info">
-            <span class="user-name">{{ activeUser?.name || 'Pilih pengguna' }}</span>
-            <span class="user-role">{{ activeUser?.department || 'Belum dipilih' }}</span>
-          </div>
-          <ChevronDown :size="14" class="user-chevron" />
-        </button>
-
-        <!-- OCR Engine Indicator -->
-        <button class="engine-btn" @click="$emit('open-api-modal')" title="Pengaturan pemindaian">
-          <Settings :size="16" stroke-width="2" />
-          <span class="engine-label">Pengaturan</span>
-        </button>
-
-        <!-- Samples Button -->
-        <button class="icon-btn" @click="$emit('open-samples-modal')" title="Lihat contoh nota" aria-label="Lihat contoh nota">
-          <BookOpen :size="18" stroke-width="2" />
+          <span class="driver-label">{{ activeUser?.name || 'Pilih driver' }}</span>
+          <ChevronDown :size="13" class="driver-chev" />
         </button>
       </div>
     </div>
@@ -95,307 +109,258 @@ const priceDateLabel = computed(() => {
 </template>
 
 <style scoped>
-.nav-container {
+.navbar-wrapper {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 1px solid var(--border-color);
-  background: #fff;
 }
 
-.nav-inner {
-  max-width: 1480px;
+.navbar-container {
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 24px;
+  height: 58px;
   display: flex;
   align-items: center;
-  gap: 34px;
-  min-height: 68px;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-/* Brand */
-.brand {
+.brand-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   cursor: pointer;
+  user-select: none;
   flex-shrink: 0;
-  transition: opacity 0.2s ease;
 }
 
-.brand:hover {
-  opacity: 0.9;
-}
-
-.brand-icon-wrapper {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   background: var(--fuel-primary);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: none;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
 }
 
-.brand-title {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #202124;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  margin: 0;
-}
-
-.brand-subtitle {
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-/* Navigation Tabs */
 .nav-tabs {
   display: flex;
-  align-self: stretch;
-  gap: 5px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  flex: 1;
-  max-width: 440px;
+  align-items: stretch;
+  gap: 6px;
+  height: 100%;
+  margin-right: auto;
+  margin-left: 16px;
 }
 
 .nav-tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 15px;
-  border-radius: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease;
   position: relative;
-  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 140ms ease;
+  white-space: nowrap;
 }
 
-.nav-tab:hover:not(.active) {
-  color: #242424;
+.nav-tab:hover {
+  color: var(--text-primary);
 }
 
 .nav-tab.active {
-  color: var(--fuel-primary);
-  border-bottom-color: var(--fuel-primary);
-}
-
-.tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  background: var(--fuel-subtle);
-  color: var(--fuel-text);
-  border-radius: var(--radius-full);
-  font-size: 0.7rem;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
-/* Actions */
-.nav-actions {
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--fuel-primary);
+}
+
+.nav-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.nav-tab.active .nav-count {
+  background: var(--fuel-subtle);
+  color: var(--fuel-text);
+}
+
+.header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  flex-shrink: 0;
 }
 
-/* User Button */
-.user-btn {
-  display: flex;
+.price-sync-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 9px 5px 5px;
+  gap: 5px;
+  padding: 5px 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: white;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: none;
+  transition: background-color 140ms ease, color 140ms ease;
+  white-space: nowrap;
 }
 
-.user-btn:hover {
-  border-color: var(--border-color);
-  background: #fafafa;
+.price-sync-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
 }
 
-.user-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+.nav-icon-btn {
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: 700;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-.user-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-align: left;
-}
-
-.user-name {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-.user-role {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  line-height: 1;
-}
-
-.user-chevron {
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
-/* Engine Button */
-.engine-btn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  background: white;
-  color: var(--text-primary);
-  font-size: 0.85rem;
+  background: #ffffff;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.nav-icon-btn:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-hover);
+}
+
+.engine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+  white-space: nowrap;
 }
 
 .engine-btn:hover {
-  border-color: #d5aaaa;
-  background: #fffafa;
-  color: var(--fuel-primary);
-}
-
-.engine-label {
-  letter-spacing: -0.01em;
-}
-
-/* Icon Button */
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  background: white;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: none;
-}
-
-.icon-btn:hover {
+  background: var(--bg-secondary);
   border-color: var(--border-hover);
-  background: #f7f7f7;
   color: var(--text-primary);
 }
 
-@media (max-width: 1080px) {
-  .nav-inner {
-    gap: 18px;
-    padding: 0 22px;
-  }
-  
-  .user-info {
-    display: none;
-  }
-
-  .user-chevron {
-    display: none;
-  }
-
+.driver-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px 4px 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-@media (max-width: 768px) {
-  .nav-inner {
-    flex-wrap: wrap;
-    gap: 0 10px;
-    padding: 10px 14px 0;
-  }
+.driver-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-hover);
+}
 
-  .brand-text {
-    display: flex;
-  }
+.driver-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  .brand-subtitle {
+.driver-label {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.driver-chev {
+  color: var(--text-muted);
+}
+
+.spin-icon {
+  animation: nav-spin 0.9s linear infinite;
+}
+
+@keyframes nav-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 980px) {
+  .price-sync-btn {
     display: none;
   }
+}
 
-  .nav-actions {
-    gap: 5px;
+@media (max-width: 720px) {
+  .navbar-container {
+    padding: 0 12px;
+    gap: 8px;
   }
-
-  .user-btn {
-    padding-right: 5px;
-  }
-
-  .user-info,
-  .user-chevron {
-    display: none;
-  }
-
-  .engine-btn {
-    width: 36px;
-    height: 36px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .engine-label {
-    display: none;
-  }
-
   .nav-tabs {
-    order: 3;
-    flex: 0 0 100%;
-    max-width: none;
-    min-height: 46px;
-    margin-top: 8px;
+    margin-left: 6px;
+    gap: 0;
   }
-
   .nav-tab {
-    padding: 0 10px;
+    padding: 0 9px;
     font-size: 0.8rem;
+  }
+  .driver-label, .driver-chev, .engine-btn span {
+    display: none;
+  }
+  .driver-btn {
+    padding: 4px;
   }
 }
 </style>

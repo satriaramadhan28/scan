@@ -78,10 +78,9 @@ function handleDownloadPdf() {
       <!-- Modal Header -->
       <div class="modal-header">
         <div class="header-left">
-          <FileText :size="22" class="text-emerald" />
           <div>
-            <h3 class="modal-title">Cetak Laporan Klaim / Reimbursement BBM</h3>
-            <p class="modal-sub">Generate formulir klaim pengeluaran bensin resmi dalam format PDF</p>
+            <h3 class="modal-title">Cetak Klaim BBM</h3>
+            <p class="modal-sub">Buat dokumen reimbursement dalam format PDF</p>
           </div>
         </div>
         <button class="close-btn" @click="$emit('close')">

@@ -81,10 +81,9 @@ function save() {
     <div class="modal-content">
       <div class="modal-header">
         <div class="header-left">
-          <Cpu :size="22" class="text-emerald" />
           <div>
-            <h3 class="modal-title">Pengaturan Mesin OCR</h3>
-            <p class="modal-sub">Pilih mesin pembaca teks struk: PaddleOCR atau Tesseract</p>
+            <h3 class="modal-title">Pengaturan OCR & Harga BBM</h3>
+            <p class="modal-sub">Pilih mesin pembaca struk dan atur harga acuan</p>
           </div>
         </div>
         <button class="close-btn" @click="$emit('close')">
@@ -111,9 +110,9 @@ function save() {
               </div>
               <p class="card-desc">Mesin OCR modern dari Baidu (PP-OCRv4 ONNX). Akurasi tinggi untuk struk thermal SPBU, berjalan 100% di browser tanpa batas kuota.</p>
               <div class="pill-group">
-                <span class="pill-badge emerald">⭐ Paling Akurat</span>
-                <span class="pill-badge cyan">🚀 100% Gratis & No Limit</span>
-                <span class="pill-badge outline">Tanpa Internet</span>
+                <span class="pill-badge emerald">Paling Akurat</span>
+                <span class="pill-badge cyan">Gratis & Tanpa Batas</span>
+                <span class="pill-badge outline">Offline</span>
               </div>
             </div>
           </div>

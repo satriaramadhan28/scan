@@ -1823,58 +1823,85 @@ defineExpose({
 }
 
 .title {
-  font-size: 1rem;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
-  color: #6b6f73;
+  color: var(--text-muted);
   font-size: 0.78rem;
 }
 
 .engine-tag.paddleocr,
 .engine-tag.tesseract {
-  border: 1px solid #ebd0d0;
-  background: #fff7f7;
-  color: #9e3030;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
   letter-spacing: 0;
 }
 
 .mode-tabs-container {
-  padding: 3px;
-  gap: 3px;
-  border-color: #e7e7e7;
-  background: #f5f5f5;
+  display: flex;
+  padding: 0;
+  gap: 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
 }
 
 .mode-tab {
+  position: relative;
   min-height: 36px;
-  color: #65686c;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 11px 10px;
 }
 
 .mode-tab.active {
-  border-color: #fff;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.mode-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--charcoal-dark);
+}
+
+.mode-tab.active .tab-icon {
   color: var(--fuel-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
 }
 
 .mode-count-badge {
   background: var(--fuel-subtle);
   color: var(--fuel-text);
+  font-family: var(--font-mono);
 }
 
 .dropzone {
   min-height: 248px;
-  padding: 30px 18px;
-  border: 1px dashed #cfcfcf;
-  border-radius: 9px;
-  background: #fcfcfc;
+  padding: 32px 18px;
+  border: 1.5px dashed #cfc8bb;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
 }
 
 .dropzone:hover,
 .dropzone.is-dragging {
-  border-color: #cf7777;
-  background: #fffafa;
+  border-color: var(--fuel-primary);
+  background: var(--fuel-subtle);
 }
 
 .dropzone-inner {
@@ -1885,31 +1912,33 @@ defineExpose({
   width: 46px;
   height: 46px;
   margin-bottom: 3px;
-  border: 0;
-  border-radius: 11px;
-  background: #fff0f0;
-  color: var(--fuel-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--text-secondary);
 }
 
 .dropzone-title {
-  color: #282828;
-  font-size: 0.94rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  font-size: 0.96rem;
+  font-weight: 700;
 }
 
 .dropzone-sub {
-  max-width: 350px;
-  color: #777b80;
+  max-width: 340px;
+  color: var(--text-muted);
   font-size: 0.78rem;
 }
 
 .sample-link {
-  color: var(--fuel-primary);
-  text-decoration: none;
+  color: var(--fuel-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .sample-link:hover {
-  text-decoration: underline;
+  color: var(--text-primary);
 }
 
 .preview-wrapper {
@@ -1919,39 +1948,39 @@ defineExpose({
 .preview-card,
 .queue-container,
 .multi-slice-container {
-  border-color: #e2e2e2;
-  border-radius: 9px;
+  border-color: var(--border-color);
+  border-radius: var(--radius-md);
 }
 
 .image-frame {
-  background: #f4f4f4;
+  background: var(--bg-subtle);
 }
 
 .receipt-image {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 14px -4px rgba(28, 25, 23, 0.22);
 }
 
 .tool-btn:hover {
-  border-color: #dfb1b1;
-  color: var(--fuel-primary);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
 }
 
 .tool-btn.active {
-  border-color: #e2baba;
-  background: #fff6f6;
-  color: var(--fuel-primary);
+  border-color: var(--fuel-primary);
+  background: var(--fuel-subtle);
+  color: var(--fuel-text);
 }
 
 .scan-execute-btn {
-  min-height: 46px;
-  border-color: var(--fuel-primary);
-  border-radius: 8px;
+  min-height: 44px;
+  border-color: var(--fuel-hover);
+  border-radius: var(--radius-sm);
   background: var(--fuel-primary);
   box-shadow: none;
 }
 
 .scan-execute-btn:hover:not(:disabled) {
-  border-color: var(--fuel-hover);
+  border-color: var(--fuel-active);
   background: var(--fuel-hover);
 }
 

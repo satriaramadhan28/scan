@@ -745,14 +745,14 @@ function handleResetForm() {
 }
 
 .content-container {
-  max-width: 1480px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 24px;
 }
 
 .scanner-layout {
   display: grid;
-  grid-template-columns: minmax(330px, 0.86fr) minmax(0, 1.14fr);
+  grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.18fr);
   gap: 20px;
   align-items: start;
   width: 100%;
@@ -768,46 +768,43 @@ function handleResetForm() {
 }
 
 .page-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 5px;
   color: var(--fuel-primary);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-}
-
-.page-eyebrow span {
-  padding: 0 3px;
-  color: #aaa;
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
 .page-intro h1 {
   margin: 0;
-  color: #202124;
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .page-description {
-  margin: 7px 0 0;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
 }
 
 .page-note {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: 0 0 auto;
-  margin-bottom: 3px;
-  padding: 8px 11px;
+  margin-bottom: 2px;
+  padding: 6px 11px;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
-  background: #fff;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -815,7 +812,7 @@ function handleResetForm() {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4c956c;
+  background: var(--fuel-primary);
 }
 
 .scanner-col-left {
@@ -853,17 +850,17 @@ function handleResetForm() {
 }
 
 .raw-text-content {
-  font-size: 0.76rem;
-  color: #3f4b42;
-  background: #f7f9f7;
-  padding: 14px;
+  font-size: 0.75rem;
+  color: #292524;
+  background: var(--bg-paper);
+  padding: 13px 15px;
   border-radius: var(--radius-sm);
-  max-height: 200px;
+  max-height: 210px;
   overflow-y: auto;
   white-space: pre-wrap;
-  border: 1px solid #e3e9e4;
-  word-break: break-all;
-  line-height: 1.5;
+  border: 1px dashed var(--border-hover);
+  word-break: break-word;
+  line-height: 1.55;
 }
 
 @media (max-width: 1024px) {

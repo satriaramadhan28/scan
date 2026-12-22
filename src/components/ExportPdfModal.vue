@@ -120,13 +120,10 @@ async function handleDownloadAllBatch() {
       <!-- Modal Header -->
       <div class="modal-header">
         <div class="header-left">
-          <div class="icon-circle">
-            <FileText :size="22" class="text-emerald" />
-          </div>
           <div>
-            <h3 class="modal-title">Export PDF Bukti Struk Per Orang</h3>
+            <h3 class="modal-title">Export PDF Per Driver</h3>
             <p class="modal-sub">
-              Dokumen klaim & lampiran foto struk fisik dibuat otomatis per masing-masing karyawan / driver
+              Rekap klaim dan lampiran foto struk dibuat terpisah per orang
             </p>
           </div>
         </div>
@@ -161,7 +158,7 @@ async function handleDownloadAllBatch() {
         <!-- Action Header: Download All Button -->
         <div v-if="personGroups.length > 1" class="batch-download-banner">
           <div class="banner-text">
-            <span class="banner-title">⚡ Unduh Semua File Sekaligus</span>
+            <span class="banner-title">Unduh Semua File Sekaligus</span>
             <span class="banner-sub">Menghasilkan {{ personGroups.length }} file PDF terpisah untuk setiap orang</span>
           </div>
           <button 
@@ -385,11 +382,10 @@ async function handleDownloadAllBatch() {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: var(--charcoal-dark);
   padding: 14px 18px;
   border-radius: var(--radius-md);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
 }
 
 .banner-text {
@@ -400,26 +396,26 @@ async function handleDownloadAllBatch() {
 
 .banner-title {
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: #ffffff;
 }
 
 .banner-sub {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: #a8a29e;
 }
 
 .btn-batch {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border: none;
+  background: var(--fuel-primary);
+  border: 1px solid var(--fuel-hover);
   font-weight: 700;
   padding: 8px 14px;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+  box-shadow: none;
 }
 
 .btn-batch:hover:not(:disabled) {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: var(--fuel-hover);
 }
 
 /* Person List Grid */

@@ -1,14 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { 
-  Fuel, 
-  DollarSign, 
-  TrendingUp, 
-  Sparkles, 
-  PieChart, 
-  Users,
-  FileCheck2
-} from 'lucide-vue-next';
+import { Fuel, Users, Receipt } from 'lucide-vue-next';
 import { formatRupiah, formatNumber } from '../services/pdfExportService.js';
 import { FUEL_TYPES } from '../services/spbuParser.js';
 
@@ -18,6 +10,13 @@ const props = defineProps({
     default: () => []
   }
 });
+
+const AVATAR_PALETTE = ['#d94e2a', '#0f766e', '#1d4ed8', '#b45309', '#4338ca', '#374151'];
+
+function getAvatarColor(name) {
+  const hash = String(name || 'U').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+}
 
 const totalSpent = computed(() => {
   return props.receipts.reduce((acc, curr) => acc + (Number(curr.totalPrice) || 0), 0);
@@ -34,7 +33,6 @@ const avgPricePerLiter = computed(() => {
 
 const totalTransactions = computed(() => props.receipts.length);
 
-// Breakdown by Driver / Employee Name
 const driverBreakdown = computed(() => {
   const map = {};
   for (const r of props.receipts) {
@@ -45,7 +43,8 @@ const driverBreakdown = computed(() => {
         department: r.department || 'Operasional',
         liters: 0,
         total: 0,
-        count: 0
+        count: 0,
+        color: getAvatarColor(name)
       };
     }
     map[name].liters += Number(r.volumeLiters) || 0;
@@ -55,7 +54,10 @@ const driverBreakdown = computed(() => {
   return Object.values(map).sort((a, b) => b.total - a.total);
 });
 
-// Breakdown by Fuel Type
+const maxDriverTotal = computed(() => {
+  return driverBreakdown.value.length ? driverBreakdown.value[0].total : 0;
+});
+
 const fuelTypeBreakdown = computed(() => {
   const map = {};
   for (const r of props.receipts) {
@@ -67,7 +69,7 @@ const fuelTypeBreakdown = computed(() => {
         liters: 0,
         total: 0,
         count: 0,
-        color: match?.color || '#3b82f6'
+        color: match?.color || '#2563eb'
       };
     }
     map[type].liters += Number(r.volumeLiters) || 0;
@@ -76,142 +78,158 @@ const fuelTypeBreakdown = computed(() => {
   }
   return Object.values(map).sort((a, b) => b.total - a.total);
 });
+
+const donutStyle = computed(() => {
+  if (!totalSpent.value || !fuelTypeBreakdown.value.length) {
+    return { background: '#e5e1d8' };
+  }
+  let acc = 0;
+  const stops = fuelTypeBreakdown.value.map((item) => {
+    const pct = (item.total / totalSpent.value) * 100;
+    const start = acc.toFixed(2);
+    acc += pct;
+    const end = acc.toFixed(2);
+    return `${item.color} ${start}% ${end}%`;
+  });
+  return { background: `conic-gradient(${stops.join(', ')})` };
+});
 </script>
 
 <template>
   <div class="analytics-container">
-    <!-- Stat Hero Cards Grid -->
-    <div class="stats-grid">
-      <!-- Card 1: Total Spent -->
-      <div class="stat-card glass-panel highlight-emerald">
-        <div class="stat-icon-wrapper bg-emerald">
-          <DollarSign :size="24" />
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Total Pengeluaran BBM</span>
-          <h3 class="stat-value font-display">{{ formatRupiah(totalSpent) }}</h3>
-          <span class="stat-sub">Dari {{ totalTransactions }} nota tersimpan</span>
-        </div>
+    <div class="analytics-intro">
+      <div>
+        <h2 class="analytics-heading">Rekap Pengeluaran BBM</h2>
+        <p class="analytics-subheading">Total biaya, liter terpakai, dan pembagian per driver</p>
       </div>
+      <span class="total-note-count font-mono">
+        <Receipt :size="13" />
+        <span>{{ totalTransactions }} nota</span>
+      </span>
+    </div>
 
-      <!-- Card 2: Total Liters -->
-      <div class="stat-card glass-panel highlight-blue">
-        <div class="stat-icon-wrapper bg-blue">
-          <Fuel :size="24" />
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Total Volume BBM</span>
-          <h3 class="stat-value font-mono">{{ formatNumber(totalLiters) }} <span class="unit">Liter</span></h3>
-          <span class="stat-sub">Konsumsi bahan bakar tercatat</span>
-        </div>
+    <div class="summary-strip glass-panel">
+      <div class="summary-cell">
+        <span class="summary-label">Total Biaya</span>
+        <strong class="summary-value font-mono accent">{{ formatRupiah(totalSpent) }}</strong>
+        <span class="summary-hint">{{ totalTransactions }} transaksi</span>
       </div>
-
-      <!-- Card 3: Average Price per Liter -->
-      <div class="stat-card glass-panel highlight-purple">
-        <div class="stat-icon-wrapper bg-purple">
-          <TrendingUp :size="24" />
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Rata-Rata Harga / Liter</span>
-          <h3 class="stat-value font-mono">{{ formatRupiah(avgPricePerLiter) }} <span class="unit">/L</span></h3>
-          <span class="stat-sub">Efisiensi harga pengisian</span>
-        </div>
+      <div class="summary-cell">
+        <span class="summary-label">Total Volume</span>
+        <strong class="summary-value font-mono">{{ formatNumber(totalLiters) }} <small>L</small></strong>
+        <span class="summary-hint">bensin terpakai</span>
       </div>
-
-      <!-- Card 4: Total Struk / Users -->
-      <div class="stat-card glass-panel highlight-amber">
-        <div class="stat-icon-wrapper bg-amber">
-          <Users :size="24" />
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Pengguna Terdata</span>
-          <h3 class="stat-value">{{ driverBreakdown.length }} <span class="unit">Orang</span></h3>
-          <span class="stat-sub">{{ totalTransactions }} Transaksi SPBU</span>
-        </div>
+      <div class="summary-cell">
+        <span class="summary-label">Rata-rata Harga</span>
+        <strong class="summary-value font-mono">{{ formatRupiah(avgPricePerLiter) }} <small>/L</small></strong>
+        <span class="summary-hint">per liter terisi</span>
+      </div>
+      <div class="summary-cell">
+        <span class="summary-label">Jumlah Driver</span>
+        <strong class="summary-value font-mono">{{ driverBreakdown.length }}</strong>
+        <span class="summary-hint">aktif mencatat</span>
       </div>
     </div>
 
-    <!-- Charts & Breakdown Section -->
     <div class="breakdown-grid">
-      <!-- Driver / Employee Breakdown Card -->
       <div class="glass-panel breakdown-card">
         <div class="card-header">
-          <div class="header-title">
-            <Users :size="18" class="text-emerald" />
-            <h3>Pengeluaran per Nama Pengguna</h3>
+          <div>
+            <h3>Per Driver</h3>
+            <p class="card-sub">Urut dari pengeluaran paling besar</p>
           </div>
-          <span class="badge">{{ driverBreakdown.length }} Orang</span>
+          <span class="badge">{{ driverBreakdown.length }} orang</span>
         </div>
 
         <div v-if="driverBreakdown.length === 0" class="empty-state">
-          Belum ada data pengguna.
+          <Users :size="22" class="text-muted" />
+          <p class="empty-title">Belum ada catatan driver</p>
+          <p class="empty-sub">Data otomatis muncul setelah ada nota yang disimpan.</p>
         </div>
 
-        <div v-else class="driver-analytics-list">
-          <div 
-            v-for="d in driverBreakdown" 
+        <div v-else class="driver-list">
+          <div
+            v-for="(d, idx) in driverBreakdown"
             :key="d.name"
-            class="driver-stat-row"
+            class="driver-row"
           >
-            <div class="d-info">
-              <div class="d-avatar-icon">{{ d.name.charAt(0) }}</div>
-              <div class="d-names">
-                <span class="d-name">{{ d.name }}</span>
-                <span class="d-dept">{{ d.department }} • {{ d.count }}x pengisian</span>
+            <div class="driver-row-top">
+              <div class="d-info">
+                <span class="d-rank font-mono">{{ idx + 1 }}</span>
+                <div class="d-avatar" :style="{ backgroundColor: d.color }">
+                  {{ d.name.charAt(0).toUpperCase() }}
+                </div>
+                <div class="d-names">
+                  <span class="d-name">{{ d.name }}</span>
+                  <span class="d-dept">{{ d.department }} · {{ d.count }}× isi</span>
+                </div>
+              </div>
+
+              <div class="d-values">
+                <span class="d-total font-mono">{{ formatRupiah(d.total) }}</span>
+                <span class="d-liters font-mono">{{ formatNumber(d.liters) }} L</span>
               </div>
             </div>
 
-            <div class="d-values">
-              <span class="d-total text-emerald">{{ formatRupiah(d.total) }}</span>
-              <span class="d-liters font-mono">{{ formatNumber(d.liters) }} L</span>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                :style="{
+                  width: `${maxDriverTotal > 0 ? Math.max(4, (d.total / maxDriverTotal) * 100) : 0}%`,
+                  backgroundColor: d.color
+                }"
+              ></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Fuel Type Distribution Card -->
       <div class="glass-panel breakdown-card">
         <div class="card-header">
-          <div class="header-title">
-            <PieChart :size="18" class="text-blue" />
-            <h3>Distribusi Jenis BBM</h3>
+          <div>
+            <h3>Jenis BBM</h3>
+            <p class="card-sub">Porsi biaya tiap jenis bahan bakar</p>
           </div>
-          <span class="badge">{{ fuelTypeBreakdown.length }} Jenis</span>
+          <span class="badge">{{ fuelTypeBreakdown.length }} jenis</span>
         </div>
 
         <div v-if="fuelTypeBreakdown.length === 0" class="empty-state">
-          Belum ada data pengeluaran BBM.
+          <Fuel :size="22" class="text-muted" />
+          <p class="empty-title">Belum ada data BBM</p>
+          <p class="empty-sub">Jenis bahan bakar akan terhitung otomatis dari nota.</p>
         </div>
 
-        <div v-else class="breakdown-list">
-          <div 
-            v-for="item in fuelTypeBreakdown" 
-            :key="item.name"
-            class="breakdown-item"
-          >
-            <div class="item-info">
-              <div class="item-name-group">
-                <span class="color-dot" :style="{ backgroundColor: item.color }"></span>
-                <span class="item-name">{{ item.name }}</span>
-              </div>
-              <div class="item-stats">
-                <span class="item-liters">{{ formatNumber(item.liters) }} L</span>
-                <span class="item-total">{{ formatRupiah(item.total) }}</span>
+        <div v-else class="fuel-body">
+          <div class="donut-row">
+            <div class="donut-ring" :style="donutStyle">
+              <div class="donut-hole">
+                <span class="donut-label">Total</span>
+                <span class="donut-val font-mono">{{ formatNumber(totalLiters) }} L</span>
               </div>
             </div>
+          </div>
 
-            <!-- Progress Bar -->
-            <div class="progress-track">
-              <div 
-                class="progress-fill" 
-                :style="{ 
-                  width: `${totalSpent > 0 ? (item.total / totalSpent) * 100 : 0}%`,
-                  backgroundColor: item.color 
-                }"
-              ></div>
-            </div>
-            <div class="item-percent">
-              {{ totalSpent > 0 ? ((item.total / totalSpent) * 100).toFixed(1) : 0 }}% dari total pengeluaran
+          <div class="fuel-list">
+            <div
+              v-for="item in fuelTypeBreakdown"
+              :key="item.name"
+              class="fuel-item"
+            >
+              <div class="item-top">
+                <div class="item-name-group">
+                  <span class="color-dot" :style="{ backgroundColor: item.color }"></span>
+                  <span class="item-name">{{ item.name }}</span>
+                </div>
+                <div class="item-right">
+                  <span class="item-pct font-mono">
+                    {{ totalSpent > 0 ? ((item.total / totalSpent) * 100).toFixed(0) : 0 }}%
+                  </span>
+                  <span class="item-total font-mono">{{ formatRupiah(item.total) }}</span>
+                </div>
+              </div>
+              <div class="item-sub font-mono">
+                {{ formatNumber(item.liters) }} L · {{ item.count }} nota
+              </div>
             </div>
           </div>
         </div>
@@ -224,196 +242,213 @@ const fuelTypeBreakdown = computed(() => {
 .analytics-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-
-.stat-card {
-  padding: 22px;
+.analytics-intro {
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.analytics-heading {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+}
+
+.analytics-subheading {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.total-note-count {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
-  position: relative;
-  overflow: hidden;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: all 0.22s ease;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-hover);
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 20px 24px;
+  gap: 0;
 }
 
-.stat-icon-wrapper {
-  width: 52px;
-  height: 52px;
+.summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 22px;
+  border-right: 1px solid var(--border-light);
+}
+
+.summary-cell:first-child { padding-left: 0; }
+.summary-cell:last-child { border-right: none; padding-right: 0; }
+
+.summary-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.summary-value {
+  font-size: 1.52rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.summary-value.accent { color: var(--fuel-primary); }
+
+.summary-value small {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.summary-hint {
+  font-size: 0.72rem;
+  color: var(--text-light);
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.breakdown-card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+  gap: 12px;
+}
+
+.card-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.card-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-paper);
+  border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
+}
+
+.empty-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.empty-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.driver-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.driver-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.driver-row:first-child { padding-top: 2px; }
+.driver-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.driver-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.d-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.d-rank {
+  width: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-light);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.d-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.78rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.bg-emerald {
-  background: #ecfdf5;
-  color: #059669;
-  border: 1px solid #a7f3d0;
-}
-
-.bg-blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-.bg-purple {
-  background: #f5f3ff;
-  color: #7c3aed;
-  border: 1px solid #ddd6fe;
-}
-
-.bg-amber {
-  background: #fffbeb;
-  color: #d97706;
-  border: 1px solid #fde68a;
-}
-
-.stat-content {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.stat-label {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-}
-
-.stat-value .unit {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.stat-sub {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-/* Breakdown Grid */
-.breakdown-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-
-.breakdown-card {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.header-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.header-title h3 {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.01em;
-}
-
-.empty-state {
-  padding: 36px;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-}
-
-/* Driver Analytics */
-.driver-analytics-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.driver-stat-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background: #f8fafc;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  transition: all 0.2s ease;
-}
-
-.driver-stat-row:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-.d-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.d-avatar-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #059669;
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.88rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .d-names {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .d-name {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .d-dept {
@@ -425,176 +460,160 @@ const fuelTypeBreakdown = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  flex-shrink: 0;
 }
 
 .d-total {
-  font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #059669;
+  color: var(--text-primary);
 }
 
 .d-liters {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
-/* Fuel List */
-.breakdown-list {
+.progress-track {
+  height: 5px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.fuel-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
-.breakdown-item {
+.donut-row {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.donut-ring {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-hole {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
 }
 
-.item-info {
+.donut-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.donut-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.fuel-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.fuel-item {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fuel-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+.item-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .item-name-group {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .color-dot {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .item-name {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.item-stats {
+.item-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
+  flex-shrink: 0;
 }
 
-.item-liters {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--text-secondary);
+.item-pct {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .item-total {
-  font-family: var(--font-display);
+  font-size: 0.86rem;
   font-weight: 700;
-  font-size: 0.92rem;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
-.progress-track {
-  height: 7px;
-  background: #f1f5f9;
-  border-radius: var(--radius-full);
-  overflow: hidden;
+.item-sub {
+  font-size: 0.71rem;
+  color: var(--text-light);
+  padding-left: 17px;
 }
 
-.progress-fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  transition: width 0.3s ease;
-}
-
-.item-percent {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  text-align: right;
-}
-
-.text-emerald { color: #059669; }
-.text-blue { color: #2563eb; }
-
-@media (max-width: 1024px) {
-  .stats-grid {
+@media (max-width: 960px) {
+  .summary-strip {
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
-  .breakdown-grid {
-    grid-template-columns: 1fr;
-  }
+  .summary-cell { border-right: none; padding: 0; }
+  .breakdown-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 600px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.analytics-container {
-  gap: 18px;
-}
-
-.stats-grid,
-.breakdown-grid {
-  gap: 14px;
-}
-
-.stat-card,
-.breakdown-card {
-  border-color: #e4e4e4;
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.stat-card {
-  padding: 18px;
-  gap: 13px;
-  transition: border-color 140ms ease;
-}
-
-.stat-card:hover {
-  transform: none;
-  border-color: #d6d6d6;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.bg-emerald,
-.bg-blue,
-.bg-purple,
-.bg-amber {
-  border: 0;
-  border-radius: 10px;
-  background: #f4f4f4;
-  color: #555;
-}
-
-.stat-card:first-child .stat-icon-wrapper {
-  background: #fff0f0;
-  color: var(--fuel-primary);
-}
-
-.stat-label {
-  color: #717579;
-  font-size: 0.72rem;
-  letter-spacing: 0.015em;
-}
-
-.stat-value {
-  color: #252525;
-  font-size: 1.32rem;
-  letter-spacing: -0.035em;
-}
-
-.d-total,
-.text-emerald,
-.text-blue {
-  color: var(--fuel-primary);
-}
-
-.breakdown-card {
-  padding: 19px;
-  gap: 15px;
+@media (max-width: 560px) {
+  .summary-strip { grid-template-columns: 1fr; }
 }
 </style>
